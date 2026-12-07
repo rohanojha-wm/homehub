@@ -6,7 +6,7 @@ import type { Task, FamilyMember } from '../types';
 import TaskForm from '../components/TaskForm';
 
 export default function TasksPage() {
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [members, setMembers] = useState<FamilyMember[]>([]);
   const [loading, setLoading] = useState(true);

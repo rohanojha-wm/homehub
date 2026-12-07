@@ -5,7 +5,7 @@ import { getHistory } from '../services/api';
 import type { CompletionHistory } from '../types';
 
 export default function HistoryPage() {
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
   const [history, setHistory] = useState<CompletionHistory[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');

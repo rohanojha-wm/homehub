@@ -2,10 +2,6 @@
 
 // HomeHub Service Worker for Push Notifications
 
-interface PushEvent extends ExtendableEvent {
-  waitUntil: (promise: Promise<any>) => void;
-}
-
 interface NotificationData {
   type: string;
   title: string;
@@ -18,15 +14,18 @@ interface NotificationData {
   requireInteraction?: boolean;
 }
 
+declare let self: ServiceWorkerGlobalScope;
+
 // Handle push events
-self.addEventListener('push', (event: PushEvent) => {
-  event.waitUntil(handlePush(event));
+self.addEventListener('push', (event) => {
+  const pushEvent = event as PushEvent;
+  pushEvent.waitUntil(handlePush(pushEvent));
 });
 
 async function handlePush(event: PushEvent) {
   const data: NotificationData = event.data?.json() || {};
 
-  const options: NotificationOptions = {
+  const options: NotificationOptions & { actions?: Array<{ action: string; title: string }> } = {
     body: data.body,
     icon: data.icon || '/icon-192.png',
     badge: data.badge || '/badge-72.png',
@@ -48,15 +47,16 @@ async function handlePush(event: PushEvent) {
 
 // Handle notification clicks
 self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
+  const notificationEvent = event as NotificationEvent;
+  notificationEvent.notification.close();
 
-  if (event.action === 'dismiss') {
+  if (notificationEvent.action === 'dismiss') {
     return;
   }
 
   // Open or focus HomeHub
-  event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+  notificationEvent.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       // Check if HomeHub is already open
       for (const client of clientList) {
         if (client.url.includes(self.location.origin) && 'focus' in client) {
@@ -65,11 +65,11 @@ self.addEventListener('notificationclick', (event) => {
       }
 
       // Open new window
-      if (clients.openWindow) {
-        const url = event.notification.data?.occurrenceId
-          ? `/?occurrence=${event.notification.data.occurrenceId}`
+      if (self.clients.openWindow) {
+        const url = notificationEvent.notification.data?.occurrenceId
+          ? `/?occurrence=${notificationEvent.notification.data.occurrenceId}`
           : '/';
-        return clients.openWindow(url);
+        return self.clients.openWindow(url);
       }
     })
   );
@@ -77,12 +77,13 @@ self.addEventListener('notificationclick', (event) => {
 
 // Handle notification close
 self.addEventListener('notificationclose', (event) => {
+  const notificationEvent = event as NotificationEvent;
   // Could track dismissal analytics here
-  console.log('Notification closed:', event.notification.tag);
+  console.log('Notification closed:', notificationEvent.notification.tag);
 });
 
 // Install event
-self.addEventListener('install', (event) => {
+self.addEventListener('install', (_event) => {
   console.log('Service Worker installing...');
   self.skipWaiting();
 });
@@ -90,5 +91,29 @@ self.addEventListener('install', (event) => {
 // Activate event
 self.addEventListener('activate', (event) => {
   console.log('Service Worker activating...');
-  event.waitUntil(clients.claim());
+  const extendableEvent = event as ExtendableEvent;
+  extendableEvent.waitUntil(self.clients.claim());
 });
+
+// Type definitions for service worker
+interface PushEvent extends ExtendableEvent {
+  data?: {
+    json(): any;
+  };
+}
+
+interface NotificationEvent extends ExtendableEvent {
+  notification: {
+    close(): void;
+    tag?: string;
+    data?: {
+      occurrenceId?: number;
+      taskId?: number;
+    };
+  };
+  action?: string;
+}
+
+interface ExtendableEvent extends Event {
+  waitUntil(fn: Promise<any>): void;
+}

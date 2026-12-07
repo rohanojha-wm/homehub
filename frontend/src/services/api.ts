@@ -162,10 +162,10 @@ export const getVapidPublicKey = async () => {
   return data as { public_key: string };
 };
 
-export const subscribeToPush = async (subscription: PushSubscriptionInit, deviceName?: string) => {
+export const subscribeToPush = async (subscription: PushSubscriptionJSON, deviceName?: string) => {
   const { data } = await api.post('/notifications/subscribe', {
     endpoint: subscription.endpoint,
-    keys: subscription.toJSON().keys,
+    keys: subscription.keys,
     device_name: deviceName,
   });
   return data as PushSubscription;
@@ -204,9 +204,12 @@ export const updateTaskReminderConfig = async (taskId: number, config: {
   return data as ReminderConfig;
 };
 
-export interface PushSubscriptionInit {
+export interface PushSubscriptionJSON {
   endpoint: string;
-  toJSON: () => { keys: { p256dh: string; auth: string } };
+  keys: {
+    p256dh: string;
+    auth: string;
+  };
 }
 
 export default api;

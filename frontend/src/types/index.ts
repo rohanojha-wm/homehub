@@ -36,6 +36,7 @@ export interface Occurrence {
   task_title?: string;
   scheduled_date: string;
   due_at?: string;
+  due_time?: string;
   status: 'pending' | 'completed';
   completed_by_user_id?: number;
   completed_by_name?: string;

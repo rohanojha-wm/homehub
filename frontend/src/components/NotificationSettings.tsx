@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNotifications } from '../hooks/useNotifications';
+import type { NotificationPreferences } from '../services/api';
 
 export default function NotificationSettings() {
   const {
@@ -33,7 +34,7 @@ export default function NotificationSettings() {
     }
   };
 
-  const handleToggle = async (field: keyof typeof preferences, value: boolean) => {
+  const handleToggle = async (field: keyof NotificationPreferences, value: boolean) => {
     if (!preferences) return;
     
     setSaving(true);

@@ -5,6 +5,7 @@ import {
   getNotificationPreferences,
   updateNotificationPreferences,
   type NotificationPreferences,
+  type PushSubscriptionJSON,
 } from '../services/api';
 
 interface UseNotificationsReturn {
@@ -108,7 +109,8 @@ export function useNotifications(): UseNotificationsReturn {
       });
 
       // Register subscription with backend
-      await subscribeToPush(subscription, 'HomeHub PWA');
+      const subscriptionData = subscription.toJSON();
+      await subscribeToPush(subscriptionData as PushSubscriptionJSON, 'HomeHub PWA');
 
       setIsSubscribed(true);
       setError(null);
