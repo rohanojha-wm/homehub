@@ -11,11 +11,22 @@ services:
     environment:
       - DATABASE_URL=sqlite:///./data/homehub.db
       - SECRET_KEY=${SECRET_KEY:-change-me-in-production}
+      - HOUSEHOLD_TIMEZONE=${HOUSEHOLD_TIMEZONE:-America/Chicago}
+      - SCHEDULER_ENABLED=${SCHEDULER_ENABLED:-true}
+      - SCHEDULER_INTERVAL_SECONDS=${SCHEDULER_INTERVAL_SECONDS:-60}
+      - VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY}
+      - VAPID_PRIVATE_KEY=${VAPID_PRIVATE_KEY}
+      - VAPID_SUBJECT=${VAPID_SUBJECT}
     volumes:
       - backend-data:/app/data
     restart: unless-stopped
     networks:
       - homehub-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
   frontend:
     build:
