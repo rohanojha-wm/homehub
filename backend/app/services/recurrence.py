@@ -126,11 +126,11 @@ def _generate_monthly(config: dict, from_date: date) -> List[date]:
                 last_day = current.replace(day=31)
             else:
                 last_day = current.replace(month=current.month + 1, day=1) - timedelta(days=1)
-            dates.append(last_day.date())
+            dates.append(last_day)
         else:
             try:
                 target = current.replace(day=day)
-                dates.append(target.date())
+                dates.append(target)
             except ValueError:
                 # Day doesn't exist in this month (e.g., Feb 30), skip
                 pass
